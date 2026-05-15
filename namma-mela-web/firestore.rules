@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isStringWithMax(val, max) { return val is string && val.size() <= max; }
+
+    function isValidPlay(data) {
+      return data.keys().hasAll(['title', 'venue', 'duration', 'posterUrl', 'date']) &&
+             data.keys().size() == 5 &&
+             isStringWithMax(data.title, 100) &&
+             isStringWithMax(data.venue, 100) &&
+             isStringWithMax(data.duration, 50) &&
+             isStringWithMax(data.posterUrl, 500) &&
+             isStringWithMax(data.date, 20);
+    }
+
+    match /plays/{playId} {
+      allow read: if true;
+      allow create: if isValidPlay(incoming());
+      allow update: if isValidPlay(incoming());
+    }
+
+    function isValidCast(data) {
+      return data.keys().hasAll(['name', 'role', 'photoUrl', 'date']) &&
+             data.keys().size() == 4 &&
+             isStringWithMax(data.name, 100) &&
+             isStringWithMax(data.role, 50) &&
+             isStringWithMax(data.photoUrl, 500) &&
+             isStringWithMax(data.date, 20);
+    }
+
+    match /cast/{castId} {
+      allow read: if true;
+      allow create: if isValidCast(incoming());
+      allow update: if isValidCast(incoming());
+      allow delete: if true; 
+    }
+
+    function isValidSeatCreate(data) {
+      return data.keys().hasAll(['row', 'number', 'status', 'bookedBy', 'date']) &&
+             data.keys().size() == 5 &&
+             isStringWithMax(data.row, 5) &&
+             data.number is number &&
+             data.status == 'AVAILABLE' &&
+             data.bookedBy == '' &&
+             isStringWithMax(data.date, 20);
+    }
+
+    function isBookingAction() {
+      // Only allowed to change status to BOOKED and set bookedBy to a name
+      return incoming().status == 'BOOKED' &&
+             isStringWithMax(incoming().bookedBy, 100) && incoming().bookedBy.size() > 0 &&
+             existing().status == 'AVAILABLE';
+    }
+
+    match /seats/{seatId} {
+      allow read: if true;
+      allow create: if isValidSeatCreate(incoming());
+      allow update: if (
+        (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'bookedBy']) && incoming().status == 'AVAILABLE' && incoming().bookedBy == '') ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'bookedBy']) && isBookingAction())
+      );
+    }
+  }
+}

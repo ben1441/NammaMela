@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-background: #1A0A00;
+  --color-surface: #2C1A0E;
+  --color-surface-secondary: #3E2616;
+  --color-primary: #C0392B;
+  --color-secondary: #F0A500;
+  --color-success: #16A34A;
+  --color-warning: #F0A500;
+  --color-danger: #DC2626;
+  --color-on-background: #FFFFFF;
+  --color-on-surface: #FFD580;
+  --color-text-secondary: rgba(255, 213, 128, 0.7);
+  --color-border: #4A3020;
+  
+  --font-sans: "Roboto", sans-serif;
+  --font-display: "Playfair Display", serif;
+}
+
+body {
+  @apply bg-background text-on-background font-sans antialiased;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

@@ -1,0 +1,32 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+# Android / Gradle
+/app/build/
+
+# Web App
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+namma-mela-web/dist/
+
+# Secrets & Configuration Keys
+google-services.json
+firebase-applet-config.json
+firebase-blueprint.json
+.env
+.env.*
+!.env.example
